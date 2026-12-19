@@ -1,7 +1,7 @@
 {
   "name": "kp-index",
   "title": "Geomagnetic storms: the planetary Kp index every three hours since 1932",
-  "description": "The aurora storm of May 2024 was Earth's first Kp 9 geomagnetic storm in more than 20 years, and its daily disturbance was the second highest since 1932. The 2010s had just 3 days of severe storms, the fewest of any decade on record. The planetary Kp index every three hours, daily maximum Kp and Ap, and the NOAA storm level for each day, from GFZ Helmholtz Centre for Geosciences.",
+  "description": "The aurora storm of May 2024 was the first geomagnetic storm in more than 20 years to reach the top of the Kp scale (9o, NOAA G5), and its daily disturbance was the second highest since 1932. The 2010s had just 3 days of severe storms, the fewest of any decade on record. The planetary Kp index every three hours, daily maximum Kp and Ap, and the NOAA storm level for each day, from GFZ Helmholtz Centre for Geosciences.",
   "keywords": [
     "kp index",
     "geomagnetic storms",
@@ -85,7 +85,7 @@
           {
             "name": "storm_level",
             "type": "string",
-            "description": "NOAA geomagnetic storm level of the day's highest Kp: G1 (minor) from Kp 5o, G2 6o, G3 7o, G4 (severe) 8o, G5 (extreme) 9o; empty below Kp 5o.",
+            "description": "NOAA geomagnetic storm level of the day's highest Kp: G1 (minor) from Kp 5o, G2 6o, G3 7o, G4 (severe) 8o, G5 (extreme) 9o; empty below Kp 5o. NOAA gives whole Kp values; starting each level at its 'o' value is the strict reading.",
             "constraints": {
               "enum": [
                 "",
@@ -151,8 +151,8 @@
   "views": [
     {
       "name": "severe-storm-days",
-      "title": "Severe geomagnetic storms fell to 3 days in the 2010s, the fewest of any decade since 1932",
-      "description": "Days each year with a severe or extreme geomagnetic storm (NOAA G4 or G5: Kp 8o or higher). G5 days, the strongest, are in the darker shade; May 2024 was the first since October 2003.",
+      "title": "Severe geomagnetic storms almost vanished in the 2010s",
+      "description": "Days each year with a severe or extreme geomagnetic storm (NOAA G4 or G5: Kp 8o or higher). The 2010s had 3 such days, against 23 to 43 in each decade from the 1940s to the 2000s. G5 days are in the darker shade; May 2024 was the first since October 2003.",
       "resources": [
         "kp-daily"
       ],
