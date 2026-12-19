@@ -1,0 +1,18 @@
+{
+  "retrieved": "2026-12-19",
+  "userAgent": "datahub-commons-refresh/1.0 (+https://github.com/datasets; hello@datahub.io)",
+  "files": [
+    {
+      "name": "Kp_ap_since_1932.txt",
+      "url": "https://kp.gfz.de/app/files/Kp_ap_since_1932.txt",
+      "bytes": 16651242,
+      "sha256": "d7c4f69ccdd75fdb9b6ae641ad652d84c77a7cecdbd3424b3a23cac2cbd00e07"
+    },
+    {
+      "name": "Kp_ap_Ap_SN_F107_since_1932.txt",
+      "url": "https://kp.gfz.de/app/files/Kp_ap_Ap_SN_F107_since_1932.txt",
+      "bytes": 5518666,
+      "sha256": "11c81745d2741d50352ac2a42383e082f91e15e392f2aae02a33408cc8acf5b0"
+    }
+  ]
+}

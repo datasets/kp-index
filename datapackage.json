@@ -1,0 +1,238 @@
+{
+  "name": "kp-index",
+  "title": "Geomagnetic storms: the planetary Kp index every three hours since 1932",
+  "description": "The aurora storm of May 2024 was Earth's first Kp 9 geomagnetic storm in more than 20 years, and its daily disturbance was the second highest since 1932. The 2010s had just 3 days of severe storms, the fewest of any decade on record. The planetary Kp index every three hours, daily maximum Kp and Ap, and the NOAA storm level for each day, from GFZ Helmholtz Centre for Geosciences.",
+  "keywords": [
+    "kp index",
+    "geomagnetic storms",
+    "kp index history",
+    "planetary k index",
+    "aurora forecast data",
+    "space weather data",
+    "geomagnetic storm days per year",
+    "ap index"
+  ],
+  "licenses": [
+    {
+      "name": "CC-BY-4.0",
+      "title": "Creative Commons Attribution 4.0 (GFZ Helmholtz Centre for Geosciences); cite Matzka et al. 2021, https://doi.org/10.1029/2020SW002641",
+      "path": "https://creativecommons.org/licenses/by/4.0/"
+    }
+  ],
+  "sources": [
+    {
+      "title": "Geomagnetic Observatory Niemegk, GFZ Helmholtz Centre for Geosciences: Kp_ap_since_1932.txt and Kp_ap_Ap_SN_F107_since_1932.txt (data publication: Matzka et al. 2021, Geomagnetic Kp index, V. 1.0, GFZ Data Services, https://doi.org/10.5880/Kp.0001)",
+      "path": "https://kp.gfz.de/en/data"
+    }
+  ],
+  "upkeep": {
+    "mode": "living",
+    "refresh": "weekly",
+    "workflow": ".github/workflows/update.yml",
+    "maxLagDays": 21,
+    "gate": {
+      "minRows": 34000,
+      "key": "date",
+      "dateField": "date",
+      "maxKeyLoss": 0,
+      "noFutureDates": true,
+      "resources": {
+        "data/kp-3-hourly.csv": {
+          "minRows": 277000,
+          "key": "time",
+          "dateField": null,
+          "noFutureDates": false
+        }
+      }
+    }
+  },
+  "status": "monitored",
+  "resources": [
+    {
+      "path": "data/kp-daily.csv",
+      "name": "kp-daily",
+      "title": "Daily maximum Kp, Ap and storm level",
+      "mediatype": "text/csv",
+      "format": "csv",
+      "encoding": "utf-8",
+      "schema": {
+        "primaryKey": [
+          "date"
+        ],
+        "fields": [
+          {
+            "name": "date",
+            "type": "date",
+            "description": "UT day."
+          },
+          {
+            "name": "kp_max",
+            "type": "number",
+            "description": "Highest of the day's eight three-hourly Kp values (0 to 9, in thirds: 4.667 is 5-, 5.000 is 5o, 5.333 is 5+).",
+            "constraints": {
+              "minimum": 0,
+              "maximum": 9
+            }
+          },
+          {
+            "name": "ap_daily",
+            "type": "integer",
+            "description": "Daily Ap: the mean of the eight three-hourly ap values. Multiply by 2 for the average disturbance in nanotesla at 50 degrees geomagnetic latitude.",
+            "constraints": {
+              "minimum": 0
+            }
+          },
+          {
+            "name": "storm_level",
+            "type": "string",
+            "description": "NOAA geomagnetic storm level of the day's highest Kp: G1 (minor) from Kp 5o, G2 6o, G3 7o, G4 (severe) 8o, G5 (extreme) 9o; empty below Kp 5o.",
+            "constraints": {
+              "enum": [
+                "",
+                "G1",
+                "G2",
+                "G3",
+                "G4",
+                "G5"
+              ]
+            }
+          },
+          {
+            "name": "definitive",
+            "type": "boolean",
+            "description": "true once GFZ has published definitive Kp for the day; false for recent nowcast values, which may change."
+          }
+        ]
+      }
+    },
+    {
+      "path": "data/kp-3-hourly.csv",
+      "name": "kp-3-hourly",
+      "title": "Kp and ap every three hours",
+      "mediatype": "text/csv",
+      "format": "csv",
+      "encoding": "utf-8",
+      "schema": {
+        "primaryKey": [
+          "time"
+        ],
+        "fields": [
+          {
+            "name": "time",
+            "type": "datetime",
+            "description": "Start of the three-hour UT interval."
+          },
+          {
+            "name": "kp",
+            "type": "number",
+            "description": "Planetary Kp index for the interval (0 to 9, in thirds).",
+            "constraints": {
+              "minimum": 0,
+              "maximum": 9
+            }
+          },
+          {
+            "name": "ap",
+            "type": "integer",
+            "description": "Equivalent planetary amplitude ap for the interval, derived from Kp.",
+            "constraints": {
+              "minimum": 0
+            }
+          },
+          {
+            "name": "definitive",
+            "type": "boolean",
+            "description": "true for definitive values, false for recent nowcast values."
+          }
+        ]
+      }
+    }
+  ],
+  "views": [
+    {
+      "name": "severe-storm-days",
+      "title": "Severe geomagnetic storms fell to 3 days in the 2010s, the fewest of any decade since 1932",
+      "description": "Days each year with a severe or extreme geomagnetic storm (NOAA G4 or G5: Kp 8o or higher). G5 days, the strongest, are in the darker shade; May 2024 was the first since October 2003.",
+      "resources": [
+        "kp-daily"
+      ],
+      "specType": "vega-lite",
+      "spec": {
+        "width": "container",
+        "height": 320,
+        "transform": [
+          {
+            "filter": "datum.storm_level == 'G4' || datum.storm_level == 'G5'"
+          },
+          {
+            "calculate": "year(datum.date)",
+            "as": "yr"
+          },
+          {
+            "calculate": "datum.storm_level == 'G5' ? 'Extreme (G5)' : 'Severe (G4)'",
+            "as": "level"
+          }
+        ],
+        "mark": {
+          "type": "bar"
+        },
+        "encoding": {
+          "x": {
+            "field": "yr",
+            "type": "quantitative",
+            "title": null,
+            "scale": {
+              "domainMin": 1932,
+              "nice": false
+            },
+            "axis": {
+              "format": "d",
+              "tickCount": 10
+            }
+          },
+          "y": {
+            "aggregate": "count",
+            "type": "quantitative",
+            "title": "Days with a severe storm"
+          },
+          "color": {
+            "field": "level",
+            "type": "nominal",
+            "title": null,
+            "scale": {
+              "domain": [
+                "Severe (G4)",
+                "Extreme (G5)"
+              ],
+              "range": [
+                "#60a5fa",
+                "#1e3a8a"
+              ]
+            },
+            "legend": {
+              "orient": "top"
+            }
+          },
+          "order": {
+            "field": "level",
+            "sort": "descending"
+          },
+          "tooltip": [
+            {
+              "field": "yr",
+              "title": "Year"
+            },
+            {
+              "field": "level",
+              "title": "Level"
+            },
+            {
+              "aggregate": "count",
+              "title": "Days"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

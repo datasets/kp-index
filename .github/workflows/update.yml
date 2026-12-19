@@ -1,0 +1,47 @@
+# Re-downloads GFZ Potsdam's Kp index files (updated daily) and rebuilds data/. Runs every Monday (UTC).
+# When the data changed it passes the data gate (datasets/datapressr) and is committed to main. Only a new
+# severe storm (G4 or G5) changes the figures quoted in the README, so only then is an issue opened for an
+# agent. The build fails, and nothing is pushed, if a header or the column layout changes.
+name: update
+on:
+  schedule:
+    - cron: "17 5 * * 1"
+  workflow_dispatch:
+permissions:
+  contents: write
+  issues: write
+concurrency:
+  group: update
+  cancel-in-progress: false
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Fetch GFZ Kp files
+        run: python3 scripts/fetch.py
+      - name: Build CSVs
+        run: python3 scripts/build.py
+      - uses: datasets/datapressr/.github/actions/data-gate@main
+      - name: Commit to main when the data changed; flag the quoted figures for an agent
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if git diff --quiet -- data/; then
+            echo "Data unchanged; nothing to do"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/ archive/sources.json
+          git commit -m "Rebuild from updated GFZ Kp index"
+          git push origin HEAD:main
+          if git diff HEAD~1 -- data/kp-daily.csv | grep -E '^\+[0-9].*,G[45],' > /tmp/new.txt; then
+            if ! gh issue list --state open --search "in:title quoted figures" --json number -q '.[0].number' | grep -q .; then
+              gh issue create --title "kp-index: new severe storm, update the quoted figures" --body "The weekly refresh added or changed a G4/G5 day; the data gate passed and the data is on main. For an agent (no human review needed): update README.md (lede, What stands out), the datapackage.json description and the view title if they changed, and fact-check them. Close this issue after updating. New rows: $(cat /tmp/new.txt)"
+            fi
+          fi
